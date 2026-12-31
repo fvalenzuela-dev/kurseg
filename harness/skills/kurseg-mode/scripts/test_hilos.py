@@ -113,6 +113,42 @@ class GitLab(unittest.TestCase):
         self.assertEqual(h.hilos_de_gitlab([ajena, {"notes": [{"system": True, "body": "x"}]}], ""), [])
 
 
+class Verificaciones(unittest.TestCase):
+    def respuesta(self, marca, commit):
+        hilo = {"marca": marca, "titulo": "t", "gravedad": "importante"}
+        return p.armar_respuesta({"resultado": "parcial", "cuerpo": "Falta el caso vacío."}, hilo, commit)
+
+    def test_cuenta_solo_las_respuestas_de_su_hilo(self):
+        marca = h.leer_comentario(publicado())["marca"]
+        textos = [self.respuesta(marca, "a" * 40), "Listo", self.respuesta("f" * 16, "b" * 40), None]
+        self.assertEqual(h.verificaciones(marca, textos), ["a" * 8])
+
+    def test_github_en_linea_trae_ids_y_verificaciones(self):
+        marca = h.leer_comentario(publicado())["marca"]
+        nodo = {"id": "PRRT_1", "isResolved": True, "path": "src/app.py", "line": 11, "comments": {"nodes": [
+            {"databaseId": 55, "author": {"login": "revisora"}, "body": publicado()},
+            {"author": {"login": "revisora"}, "body": self.respuesta(marca, "c" * 40)}]}}
+        hilo = h.hilos_de_github([nodo], [])[0]
+        self.assertEqual((hilo["id"], hilo["comentario_id"], hilo["verificado_en"]), ("PRRT_1", 55, ["c" * 8]))
+
+    def test_github_general_busca_su_respuesta_entre_los_generales(self):
+        cuerpo = publicado(en_linea=False)
+        marca = h.leer_comentario(cuerpo)["marca"]
+        generales = [{"id": 9, "user": {"login": "revisora"}, "body": cuerpo},
+                     {"id": 10, "user": {"login": "revisora"}, "body": self.respuesta(marca, "d" * 40)}]
+        hilos = h.hilos_de_github([], generales)
+        self.assertEqual(len(hilos), 1)
+        self.assertEqual((hilos[0]["comentario_id"], hilos[0]["verificado_en"]), (9, ["d" * 8]))
+
+    def test_gitlab_trae_el_id_de_la_discusion(self):
+        marca = h.leer_comentario(publicado())["marca"]
+        d = {"id": "abc", "notes": [
+            {"id": 7, "author": {"username": "revisora"}, "body": publicado(), "resolvable": True, "resolved": True},
+            {"id": 8, "author": {"username": "revisora"}, "body": self.respuesta(marca, "e" * 40)}]}
+        hilo = h.hilos_de_gitlab([d], "")[0]
+        self.assertEqual((hilo["id"], hilo["verificado_en"]), ("abc", ["e" * 8]))
+
+
 class Respuestas(unittest.TestCase):
     def test_hilo_largo_conserva_las_mas_recientes(self):
         todas = [{"autor": "a", "fecha": str(i), "cuerpo": "r%d" % i} for i in range(h.MAX_RESPUESTAS + 3)]

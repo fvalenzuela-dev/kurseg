@@ -2,8 +2,9 @@
 """Lista los hilos que una revisión anterior dejó en un PR (GitHub) o MR (GitLab).
 
 Solo lee. Entrega, por cada comentario publicado con `publicar.py`, su gravedad,
-dónde quedó, sobre qué commit se escribió, si el hilo está resuelto y qué le
-respondieron. Con eso se verifica si el autor corrigió.
+dónde quedó, sobre qué commit se escribió, si el hilo está resuelto, qué le
+respondieron y en qué commits ya se le respondió al verificar. Con eso se
+verifica si el autor corrigió.
 
     hilos.py 123        imprime un JSON con `commit` (el actual del PR) y `hilos`
 
@@ -29,12 +30,13 @@ query($dueno: String!, $nombre: String!, $n: Int!, $cursor: String) {
       reviewThreads(first: 100, after: $cursor) {
         pageInfo { hasNextPage endCursor }
         nodes {
+          id
           isResolved
           path
           line
           originalLine
           comments(first: 100) {
-            nodes { author { login } body createdAt url originalCommit { oid } }
+            nodes { databaseId author { login } body createdAt url originalCommit { oid } }
           }
         }
       }
@@ -84,8 +86,17 @@ def armar_respuestas(respuestas):
     }
 
 
-def armar_hilo(leido, autor, url, commit, resuelto, respuestas, archivo=None, linea=None):
+def verificaciones(marca, textos):
+    """Commits (8 caracteres) en que `publicar.py` ya respondió a este hilo, en orden."""
+    return [m.group(2) for texto in textos for m in p.MARCA_RESPUESTA.finditer(texto or "")
+            if m.group(1) == marca]
+
+
+def armar_hilo(leido, autor, url, commit, resuelto, respuestas, archivo=None, linea=None,
+               id_hilo=None, id_comentario=None, textos=None):
     hilo = {
+        "id": id_hilo,
+        "comentario_id": id_comentario,
         "marca": leido["marca"],
         "gravedad": leido["gravedad"],
         "titulo": leido["titulo"],
@@ -97,6 +108,8 @@ def armar_hilo(leido, autor, url, commit, resuelto, respuestas, archivo=None, li
         "autor": autor,
         "url": url,
         "cuerpo": leido["cuerpo"],
+        "verificado_en": verificaciones(leido["marca"], textos if textos is not None
+                                        else [r["cuerpo"] for r in respuestas]),
     }
     hilo.update(armar_respuestas(respuestas))
     return hilo
@@ -118,13 +131,16 @@ def hilos_de_github(nodos, generales):
         hilos.append(armar_hilo(
             leido, (primero.get("author") or {}).get("login"), primero.get("url"),
             (primero.get("originalCommit") or {}).get("oid"), bool(nodo.get("isResolved")),
-            respuestas, nodo.get("path"), nodo.get("line") or nodo.get("originalLine")))
+            respuestas, nodo.get("path"), nodo.get("line") or nodo.get("originalLine"),
+            id_hilo=nodo.get("id"), id_comentario=primero.get("databaseId")))
+    cuerpos_generales = [c.get("body") for c in generales]
     for c in generales:
         leido = leer_comentario(c.get("body"))
         if leido:
-            # Un comentario general de GitHub no se resuelve ni guarda su commit ni sus respuestas.
+            # Un comentario general de GitHub no se resuelve ni guarda su commit ni sus respuestas:
+            # lo que se le respondió está entre los demás comentarios generales.
             hilos.append(armar_hilo(leido, (c.get("user") or {}).get("login"), c.get("html_url"),
-                                    None, None, []))
+                                    None, None, [], id_comentario=c.get("id"), textos=cuerpos_generales))
     return hilos
 
 
@@ -145,7 +161,8 @@ def hilos_de_gitlab(discusiones, url_mr):
             leido, (primera.get("author") or {}).get("username"),
             "%s#note_%s" % (url_mr, primera.get("id", "")), posicion.get("head_sha"),
             bool(primera.get("resolved")) if primera.get("resolvable") else None,
-            respuestas, posicion.get("new_path"), posicion.get("new_line")))
+            respuestas, posicion.get("new_path"), posicion.get("new_line"),
+            id_hilo=d.get("id"), id_comentario=primera.get("id")))
     return hilos
 
 

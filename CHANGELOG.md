@@ -6,6 +6,12 @@ La versión vigente está en `harness/.claude-plugin/plugin.json`.
 - **Segundo número:** algo nuevo, como un playbook, un principio o un script.
 - **Primer número:** cambia la forma de usarlo o los límites de autonomía.
 
+## 2.0.0 (2026-12-31)
+
+- **Cambia la autonomía:** al verificar correcciones, Kurseg responde en los hilos que siguen sin corregir y reabre los que estaban resueltos. Antes solo se lo informaba a la persona. Lo hace `scripts/publicar.py` con el campo nuevo `respuestas` de `hallazgos.json`, y solo para los resultados `parcial` y `resuelto sin corregir`.
+- Límites que pone el script: solo hilos de una revisión hecha con la misma cuenta, una respuesta por commit y dos por hilo como máximo; después decide la persona. Un hilo que sigue abierto no se responde. Nunca resuelve un hilo.
+- `scripts/hilos.py` entrega además el identificador de cada hilo y los commits en que ya se le respondió.
+
 ## 1.1.0 (2026-12-31)
 
 - Playbook nuevo, `verificar-correcciones`: en un PR o MR que ya tiene hilos de una revisión anterior, da un resultado a cada hilo (corregido, aclarado, parcial, resuelto sin corregir o pendiente) leyendo el código actual, y publica solo lo nuevo que traen los últimos commits. `revisar-pr` cambia a este playbook cuando encuentra hilos, para no repetir comentarios.

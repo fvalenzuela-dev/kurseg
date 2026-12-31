@@ -41,9 +41,9 @@ Al verificar un hilo de una revisión anterior, llega a uno de estos resultados 
 | --- | --- | --- |
 | `corregido en archivo:línea` | señalas el código que lo arregla | no |
 | `aclarado` | el hilo es una `duda` o una `consulta` y la respuesta la despeja | no |
-| `parcial (<qué falta>)` | arregla una parte y queda un caso | sí, con su gravedad original |
-| `resuelto sin corregir` | el hilo está resuelto y el problema sigue en el código | sí, con su gravedad original |
-| `pendiente` | el hilo sigue abierto y el problema sigue en el código | sí, con su gravedad original |
+| `parcial (<qué falta>)` | arregla una parte y queda un caso | sí, con su gravedad original; se responde en el hilo |
+| `resuelto sin corregir` | el hilo está resuelto y el problema sigue en el código | sí, con su gravedad original; se responde y se reabre |
+| `pendiente` | el hilo sigue abierto y el problema sigue en el código | sí, con su gravedad original; no se responde |
 
 - `aclarado` no vale para un `bloqueante`, un `importante` ni un `menor`: una respuesta no arregla el código. Si el autor explica por qué no aplica y tiene razón, dilo en la respuesta y deja que la persona decida.
 - Que el hilo esté resuelto no prueba nada: se decide leyendo el código.
@@ -89,12 +89,33 @@ Un defecto es un hallazgo con su gravedad aunque el ticket no lo mencione: `cons
 
 `nota` es opcional y va sola, sin hallazgos. `otros` y `sugerencia` son opcionales.
 
+Al verificar correcciones se agrega `respuestas`, una por hilo que sigue sin corregir:
+
+```json
+{
+  "pr": 123,
+  "commit": "<último commit del PR que verificaste, completo>",
+  "hallazgos": [],
+  "respuestas": [
+    {
+      "hilo": "<la `marca` del hilo, tal como la entrega hilos.py>",
+      "resultado": "resuelto sin corregir",
+      "cuerpo": "La consulta sigue dentro del bucle en `src/policy/service.py:90`. El último commit solo cambió el nombre de la variable."
+    }
+  ]
+}
+```
+
+- **`resultado`:** `parcial` o `resuelto sin corregir`. Ningún otro se responde.
+- **`cuerpo`:** la evidencia de que el problema sigue y qué falta, en dos a cuatro frases. Sin encabezado ni cierre: los pone el script.
+
 ## Qué hace `publicar.py`
 
 - **Se detiene** si el PR tiene commits posteriores al revisado.
 - **Limpia el texto:** deja inertes las `@menciones` y los comandos que empiezan con `/`.
 - **Ubica** cada hallazgo en su línea del diff, o lo deja como comentario general.
 - **No repite:** cada comentario lleva una marca oculta, y lo ya publicado se omite. Tope de 30 por corrida.
+- **Responde y reabre** los hilos de `respuestas`: deja la respuesta y, si el hilo estaba resuelto, lo reabre. Solo hilos de una revisión hecha con la misma cuenta, una respuesta por commit y dos por hilo como máximo: después decide la persona. Nunca resuelve un hilo.
 - **Sin `--aplicar` no publica nada:** solo muestra qué haría.
 
 La marca sale del archivo, la línea y el título: evita repetir la misma tanda, no reconoce un hallazgo cuya línea se movió. Por eso un PR que ya tiene hilos se verifica con `scripts/hilos.py`, que solo lee y los lista con su estado, en vez de revisarse de nuevo.

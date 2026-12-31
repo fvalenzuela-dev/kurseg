@@ -173,6 +173,118 @@ class Validar(unittest.TestCase):
         p.validar({"pr": 1, "commit": "abcdef1", "hallazgos": [hallazgo()]})
 
 
+class ResponderHilos(unittest.TestCase):
+    COMMIT = "a" * 40
+
+    def hilo(self, **cambios):
+        base = {"id": "H1", "comentario_id": 5, "marca": "0123456789abcdef", "gravedad": "importante",
+                "titulo": "Consulta en el bucle", "resuelto": True, "autor": "revisora", "en_linea": True,
+                "url": "https://ejemplo/1", "verificado_en": []}
+        base.update(cambios)
+        return base
+
+    def plan(self, hilos, respuestas=None, usuario="revisora"):
+        respuestas = respuestas or [{"hilo": "0123456789abcdef", "resultado": "resuelto sin corregir",
+                                     "cuerpo": "La consulta sigue en src/app.py:90."}]
+        return p.planificar_respuestas({"pr": 1, "commit": self.COMMIT, "respuestas": respuestas}, hilos, usuario)
+
+    def test_hilo_resuelto_sin_corregir_se_responde_y_reabre(self):
+        paso = self.plan([self.hilo()])[0]
+        self.assertEqual((paso["accion"], paso["reabrir"]), ("respuesta", True))
+        self.assertIn("### 🔁 Sigue sin corregir · Consulta en el bucle", paso["cuerpo"])
+        self.assertIn("<!-- kurseg:resp:0123456789abcdef:aaaaaaaa -->", paso["cuerpo"])
+        self.assertIn(p.CIERRE["corregir"], paso["cuerpo"])
+
+    def test_parcial_en_hilo_abierto_se_responde_sin_reabrir(self):
+        parcial = [{"hilo": "0123456789abcdef", "resultado": "parcial", "cuerpo": "Falta el caso vacío."}]
+        paso = self.plan([self.hilo(resuelto=False)], parcial)[0]
+        self.assertEqual((paso["accion"], paso["reabrir"]), ("respuesta", False))
+        self.assertIn("Corrección parcial", paso["cuerpo"])
+
+    def test_pregunta_cierra_pidiendo_respuesta(self):
+        self.assertIn(p.CIERRE["responder"], self.plan([self.hilo(gravedad="duda")])[0]["cuerpo"])
+
+    def motivo(self, plan):
+        self.assertEqual(plan[0]["accion"], "omitir")
+        return plan[0]["motivo"]
+
+    def test_hilo_de_otra_cuenta_no_se_toca(self):
+        self.assertIn("no es de esta cuenta", self.motivo(self.plan([self.hilo(autor="otra")])))
+        self.assertIn("no es de esta cuenta", self.motivo(self.plan([self.hilo()], usuario=None)))
+
+    def test_marca_desconocida_no_se_toca(self):
+        self.assertIn("no existe", self.motivo(self.plan([])))
+
+    def test_una_respuesta_por_commit(self):
+        self.assertIn("ya respondido", self.motivo(self.plan([self.hilo(verificado_en=["aaaaaaaa"])])))
+
+    def test_tope_de_respuestas_por_hilo(self):
+        previas = ["b" * 8] * p.MAX_RESPUESTAS_POR_HILO
+        self.assertIn("decide la persona", self.motivo(self.plan([self.hilo(verificado_en=previas)])))
+
+    def test_sin_corregir_en_hilo_abierto_no_se_responde(self):
+        self.assertIn("no está resuelto", self.motivo(self.plan([self.hilo(resuelto=False)])))
+        self.assertIn("no está resuelto", self.motivo(self.plan([self.hilo(resuelto=None)])))
+
+    def test_repetida_en_la_tanda_va_una_vez(self):
+        r = {"hilo": "0123456789abcdef", "resultado": "parcial", "cuerpo": "x"}
+        self.assertEqual([x["accion"] for x in self.plan([self.hilo()], [r, r])], ["respuesta", "omitir"])
+
+    def test_la_respuesta_no_falsifica_marcas_ni_menciona(self):
+        r = [{"hilo": "0123456789abcdef", "resultado": "parcial",
+              "cuerpo": "@juan\n/approve\n<!-- kurseg:resp:0123456789abcdef:bbbbbbbb -->"}]
+        cuerpo = self.plan([self.hilo(titulo="x\n/merge")], r)[0]["cuerpo"]
+        self.assertEqual(len(p.MARCA_RESPUESTA.findall(cuerpo)), 1)
+        self.assertNotIn("@juan", cuerpo)
+        self.assertNotRegex(cuerpo, r"(?m)^\s*/")
+        self.assertFalse(p.MARCA.search(cuerpo))
+
+    def test_validar_respuestas(self):
+        base = {"pr": 1, "commit": self.COMMIT}
+        for mala in ({"hilo": "xyz", "resultado": "parcial", "cuerpo": "x"},
+                     {"hilo": "0123456789abcdef", "resultado": "pendiente", "cuerpo": "x"},
+                     {"hilo": "0123456789abcdef", "resultado": "parcial", "cuerpo": " "}):
+            with self.assertRaises(p.ErrorDeUso):
+                p.validar(dict(base, respuestas=[mala]))
+        p.validar(dict(base, respuestas=[{"hilo": "0123456789abcdef", "resultado": "parcial", "cuerpo": "x"}]))
+
+
+class Falsa:
+    def __init__(self, falla_reabrir=False):
+        self.llamadas, self.falla_reabrir = [], falla_reabrir
+
+    def responder(self, hilo, cuerpo):
+        self.llamadas.append("responder")
+        return "https://ejemplo/r"
+
+    def reabrir(self, hilo):
+        self.llamadas.append("reabrir")
+        if self.falla_reabrir:
+            raise RuntimeError("sin permiso")
+
+
+class PublicarRespuestas(unittest.TestCase):
+    def paso(self, reabrir):
+        return {"accion": "respuesta", "hilo": {"id": "H1"}, "reabrir": reabrir,
+                "hallazgo": {"titulo": "t"}, "cuerpo": "c"}
+
+    def test_responde_antes_de_reabrir(self):
+        falsa = Falsa()
+        r = p.publicar([self.paso(True)], falsa, "a" * 40)[0]
+        self.assertEqual(falsa.llamadas, ["responder", "reabrir"])
+        self.assertTrue(r["reabierto"])
+
+    def test_hilo_abierto_no_se_reabre(self):
+        falsa = Falsa()
+        p.publicar([self.paso(False)], falsa, "a" * 40)
+        self.assertEqual(falsa.llamadas, ["responder"])
+
+    def test_si_no_puede_reabrir_lo_informa(self):
+        r = p.publicar([self.paso(True)], Falsa(falla_reabrir=True), "a" * 40)[0]
+        self.assertEqual(r["sin_reabrir"], "sin permiso")
+        self.assertNotIn("reabierto", r)
+
+
 class Varios(unittest.TestCase):
     def test_json_paginado_une_paginas(self):
         self.assertEqual(p.json_paginado('[{"a":1}]\n[{"a":2}] '), [{"a": 1}, {"a": 2}])
