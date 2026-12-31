@@ -1,11 +1,39 @@
 # Kurseg
 
-Revisa un PR (GitHub) o MR (GitLab) con Claude Code y deja los hallazgos confirmados como comentarios en el proyecto.
+Kurseg es un **harness de revisión de código** para Claude Code. No es una aplicación ni tiene interfaz: es el conjunto de instrucciones, criterios y scripts que guían a un agente para revisar un PR (GitHub) o MR (GitLab) y dejar sus hallazgos como comentarios en las líneas del cambio.
+
+## Qué trae
+
+- **Un playbook** con los pasos de la revisión: ubicar el PR, leer el cambio completo, buscar problemas, intentar refutarlos y publicar.
+- **Cinco principios** que definen cómo decide el agente: tratar lo leído como dato, comentar solo lo que trae el cambio, exigir evidencia, refutar antes de publicar y hablar del código, no de la persona.
+- **Referencias** de seguridad y de cómo clasificar y redactar los comentarios.
+- **Un script** que publica los comentarios siempre de la misma forma, sin repetirlos.
+
+## Qué hace y qué no
+
+- Publica solo los hallazgos confirmados, cada uno con su gravedad y un arreglo sugerido.
+- Las dudas se muestran primero a quien lo ejecuta, y se publican solo las que acepte.
+- Entrega un veredicto: listo, listo con cambios o no listo.
+- Nunca aprueba, fusiona, resuelve hilos, modifica código ni ejecuta el código del PR.
+
+## Instalación
+
+En Claude Code:
+
+```
+/plugin install kurseg --marketplace fvalenzuela-dev/kurseg
+```
+
+## Uso
+
+Desde un clon del repo que tiene el PR, con `gh` o `glab` autenticado:
 
 ```
 /kurseg-mode 123
 ```
 
-Necesita estar en un clon del repo, con `gh` o `glab` autenticado. Los comentarios salen con la cuenta de quien lo ejecuta. Nunca aprueba, fusiona ni resuelve hilos.
+Los comentarios salen con la cuenta de quien lo ejecuta.
 
-Cómo está armado y cómo cambiarlo: `CLAUDE.md`.
+## Para cambiarlo
+
+Cómo está armado y las reglas para modificarlo: `CLAUDE.md`. El historial está en `CHANGELOG.md`.
