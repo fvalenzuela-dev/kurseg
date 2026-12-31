@@ -49,6 +49,17 @@ Las rutas `playbooks/`, `referencias/`, `scripts/` y `../` parten de `${CLAUDE_S
 | `referencias/seguridad.md` | el cambio toca código o configuración |
 | `referencias/comentarios.md` | clasificas, redactas o publicas |
 
+Por lenguaje. Lee solo las que calcen con los archivos del cambio; si calzan varias, todas esas y ninguna más:
+
+| Archivo | Leer cuando… |
+| --- | --- |
+| `referencias/java-quarkus.md` | `pom.xml` o `build.gradle` nombran `quarkus` |
+| `referencias/java-spring-antiguo.md` | `pom.xml` o `build.gradle` muestran `spring` con Java 8 |
+| `referencias/dotnet-antiguo.md` | el cambio toca `*.csproj`, `packages.config`, `Web.config` o `Global.asax` |
+| `referencias/javascript.md` | el cambio toca `package.json`, `*.js`, `*.ts`, `*.jsx` o `*.tsx` |
+| `referencias/python.md` | el cambio toca `requirements.txt`, `pyproject.toml` o `*.py` |
+| `referencias/datos-sql.md` | el cambio toca `*.sql`, migraciones o código de acceso a datos |
+
 ## Autonomía
 
 Invocar `/kurseg-mode` con un PR autoriza a comentar en ese PR, y solo en ese.

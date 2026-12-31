@@ -18,8 +18,8 @@ En GitHub usa `gh` y se llama PR; en GitLab, `glab` y MR. Lo distingue el remoto
 4. **Lee lo que ya se comentó**, para no repetirlo ni contradecirlo sin motivo:
    - GitHub: `gh api repos/<dueño>/<repo>/pulls/<n>/comments --paginate` y `gh pr view <n> --comments`
    - GitLab: `glab api projects/:id/merge_requests/<n>/discussions --paginate`
-5. **Lee todo el cambio**, y fuera del diff lo necesario para juzgarlo: el archivo completo, quienes llaman a lo cambiado, las pruebas. Con más de 12 archivos o 600 líneas cambiadas, reparte la lectura en subagentes de solo lectura: dales el comando del diff, las rutas, los principios y la referencia de seguridad, y pídeles candidatos con `archivo:línea` y evidencia. No publican nada.
-6. **Busca en este orden:** no cumple su objetivo; rompe algo existente; riesgo de datos o seguridad (con `referencias/seguridad.md`); casos no cubiertos (vacío, cero, límite, repetición, dos a la vez); mantenibilidad.
+5. **Lee todo el cambio**, y fuera del diff lo necesario para juzgarlo: el archivo completo, quienes llaman a lo cambiado, las pruebas. Con más de 12 archivos o 600 líneas cambiadas, reparte la lectura en subagentes de solo lectura: dales el comando del diff, las rutas, los principios, la referencia de seguridad y las de lenguaje que apliquen, y pídeles candidatos con `archivo:línea` y evidencia. No publican nada.
+6. **Busca en este orden:** no cumple su objetivo; rompe algo existente; riesgo de datos o seguridad (con `referencias/seguridad.md`); errores propios del lenguaje (con las referencias por lenguaje que calcen, según la tabla de `SKILL.md`); casos no cubiertos (vacío, cero, límite, repetición, dos a la vez); mantenibilidad.
 7. **Intenta refutar cada candidato** con `../principio-refutar-primero/SKILL.md`. Queda confirmado, descartado o como duda.
 8. **Clasifica y deriva el veredicto** con `referencias/comentarios.md`.
 9. **Publica lo confirmado.** Escribe `hallazgos.json` en una carpeta temporal fuera del repo, con el formato de `referencias/comentarios.md`. Corre `scripts/publicar.py hallazgos.json`, lee lo que haría y, si calza con tu lista, repite con `--aplicar`.

@@ -1,6 +1,6 @@
 {
   "name": "kurseg",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Kurseg: revisa un PR o MR como un ingeniero senior con foco en seguridad y deja los comentarios en el proyecto",
   "author": { "name": "fvalenzuela" }
 }
