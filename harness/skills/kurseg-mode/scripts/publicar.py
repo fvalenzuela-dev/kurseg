@@ -2,7 +2,8 @@
 """Publica en un PR (GitHub) o MR (GitLab) los hallazgos de una revisión.
 
 El modelo redacta; este script hace lo mecánico: limpia el texto, calcula dónde
-va cada comentario, evita repetir lo ya publicado y publica.
+va cada comentario, evita repetir lo ya publicado y publica. También responde y
+reabre los hilos propios que una verificación encontró sin corregir.
 
     publicar.py hallazgos.json             muestra qué publicaría, sin tocar nada
     publicar.py hallazgos.json --aplicar   publica
@@ -32,7 +33,13 @@ PREGUNTAN = {"duda", "consulta"}
 MAX_CUERPO = 4000
 MAX_HILOS = 30
 ESPACIO_INVISIBLE = "\u200b"
+MAX_RESPUESTAS_POR_HILO = 2
 MARCA = re.compile(r"<!-- kurseg:([0-9a-f]{16}|nota:[0-9a-f]{8}) -->")
+MARCA_RESPUESTA = re.compile(r"<!-- kurseg:resp:([0-9a-f]{16}):([0-9a-f]{8}) -->")
+RESULTADOS = {
+    "parcial": "Corrección parcial",
+    "resuelto sin corregir": "Sigue sin corregir",
+}
 
 CIERRE = {
     "corregir": "**👉 Cuando lo corrijas, resuelve este hilo.** Si no estás de acuerdo o tienes dudas, responde y déjalo abierto para conversarlo.",
@@ -102,6 +109,20 @@ def armar_cuerpo(hallazgo, en_linea):
     return "\n".join(partes)
 
 
+def armar_respuesta(respuesta, hilo, commit):
+    """La respuesta que se deja en un hilo que la verificación encontró sin corregir."""
+    titulo = neutralizar(hilo.get("titulo") or "").replace("\n", " ")
+    texto = neutralizar(respuesta["cuerpo"]).strip()
+    if len(texto) > MAX_CUERPO:
+        texto = texto[:MAX_CUERPO].rstrip() + "…"
+    cierre = CIERRE["responder" if hilo.get("gravedad") in PREGUNTAN else "corregir"]
+    return "\n".join([
+        "### 🔁 %s · %s" % (RESULTADOS[respuesta["resultado"]], titulo), "", texto, "", cierre, "",
+        "<sub>Verificado en `%s`.</sub>" % commit[:8], "",
+        "<!-- kurseg:resp:%s:%s -->" % (hilo["marca"], commit[:8]),
+    ])
+
+
 # ---------- diff ----------
 
 ENCABEZADO_TROZO = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@")
@@ -168,6 +189,13 @@ def validar(datos):
                 raise ErrorDeUso("hallazgo %d: falta `%s`" % (i, campo))
         if h.get("linea") is not None and not isinstance(h["linea"], int):
             raise ErrorDeUso("hallazgo %d: `linea` debe ser un número" % i)
+    for i, r in enumerate(datos.get("respuestas", []), 1):
+        if not re.fullmatch(r"[0-9a-f]{16}", str(r.get("hilo", ""))):
+            raise ErrorDeUso("respuesta %d: `hilo` debe ser la `marca` que entrega hilos.py" % i)
+        if r.get("resultado") not in RESULTADOS:
+            raise ErrorDeUso("respuesta %d: `resultado` debe ser uno de %s" % (i, ", ".join(RESULTADOS)))
+        if not str(r.get("cuerpo") or "").strip():
+            raise ErrorDeUso("respuesta %d: falta `cuerpo`" % i)
 
 
 def planificar(datos, archivos, ya_publicadas):
@@ -202,6 +230,41 @@ def planificar(datos, archivos, ya_publicadas):
     return plan
 
 
+def planificar_respuestas(datos, hilos, usuario):
+    """Decide en qué hilos se responde y cuáles se reabren. No toca la red.
+
+    Solo los hilos de una revisión hecha con esta cuenta, una vez por commit y
+    hasta MAX_RESPUESTAS_POR_HILO veces: después decide la persona.
+    """
+    plan = []
+    por_marca = {h["marca"]: h for h in hilos}
+    vistas = set()
+    for r in datos.get("respuestas", []):
+        hilo = por_marca.get(r["hilo"])
+        titulo = {"titulo": (hilo or {}).get("titulo") or r["hilo"]}
+
+        def omitir(motivo):
+            plan.append({"accion": "omitir", "motivo": motivo, "hallazgo": titulo})
+
+        if hilo is None:
+            omitir("no existe un hilo con esa marca")
+        elif r["hilo"] in vistas:
+            omitir("respuesta repetida en la misma tanda")
+        elif not usuario or hilo.get("autor") != usuario:
+            omitir("el hilo no es de esta cuenta")
+        elif datos["commit"][:8] in hilo["verificado_en"]:
+            omitir("ya respondido para este commit")
+        elif len(hilo["verificado_en"]) >= MAX_RESPUESTAS_POR_HILO:
+            omitir("tope de %d respuestas en el hilo: decide la persona" % MAX_RESPUESTAS_POR_HILO)
+        elif r["resultado"] == "resuelto sin corregir" and not hilo.get("resuelto"):
+            omitir("el hilo no está resuelto: sigue pendiente, sin responder")
+        else:
+            vistas.add(r["hilo"])
+            plan.append({"accion": "respuesta", "hilo": hilo, "reabrir": bool(hilo.get("resuelto")),
+                         "hallazgo": titulo, "cuerpo": armar_respuesta(r, hilo, datos["commit"])})
+    return plan
+
+
 def describir(plan):
     filas = []
     for p in plan:
@@ -213,6 +276,9 @@ def describir(plan):
             filas.append("GENERAL   (%s no está en el diff)  %s" % (lugar, h["titulo"]))
         elif p["accion"] == "nota":
             filas.append("NOTA      %s" % p["cuerpo"].splitlines()[0])
+        elif p["accion"] == "respuesta":
+            filas.append("RESPUESTA %s  %s  %s" % ("y reabre" if p["reabrir"] else "sin reabrir",
+                                                 p["hilo"].get("url") or "", h["titulo"]))
         else:
             filas.append("OMITIDO   (%s)  %s" % (p["motivo"], h.get("titulo", "")))
     return "\n".join(filas)
@@ -285,6 +351,21 @@ class GitHub:
     def general(self, cuerpo):
         return enviar("gh", "POST", "%s/issues/%d/comments" % (self.base, self.n), {"body": cuerpo}).get("html_url")
 
+    def usuario(self):
+        return json.loads(ejecutar(["gh", "api", "user"])).get("login")
+
+    def responder(self, hilo, cuerpo):
+        if hilo.get("en_linea"):
+            return enviar("gh", "POST", "%s/pulls/%d/comments/%d/replies"
+                          % (self.base, self.n, hilo["comentario_id"]), {"body": cuerpo}).get("html_url")
+        # Un comentario general de GitHub no tiene hilo: la respuesta va aparte y lo enlaza.
+        return self.general("%s\n\n<sub>Sobre %s</sub>" % (cuerpo, hilo.get("url") or "un comentario anterior"))
+
+    def reabrir(self, hilo):
+        consulta = ("mutation($id: ID!) { unresolveReviewThread(input: {threadId: $id})"
+                    " { thread { isResolved } } }")
+        ejecutar(["gh", "api", "graphql", "-f", "query=" + consulta, "-f", "id=" + hilo["id"]])
+
 
 
 class GitLab:
@@ -329,6 +410,16 @@ class GitLab:
     def general(self, cuerpo):
         return self._url(enviar("glab", "POST", self.base + "/discussions", {"body": cuerpo}))
 
+    def usuario(self):
+        return json.loads(ejecutar(["glab", "api", "user"])).get("username")
+
+    def responder(self, hilo, cuerpo):
+        return self._url(enviar("glab", "POST", "%s/discussions/%s/notes" % (self.base, hilo["id"]),
+                                {"body": cuerpo}))
+
+    def reabrir(self, hilo):
+        enviar("glab", "PUT", "%s/discussions/%s" % (self.base, hilo["id"]), {"resolved": False})
+
 
 
 def detectar_plataforma(remoto):
@@ -341,6 +432,17 @@ def publicar(plan, plataforma, commit):
         if p["accion"] == "omitir":
             continue
         try:
+            if p["accion"] == "respuesta":
+                url = plataforma.responder(p["hilo"], p["cuerpo"])
+                resultado = {"accion": "respuesta", "url": url, "titulo": p["hallazgo"]["titulo"]}
+                if p["reabrir"]:
+                    try:
+                        plataforma.reabrir(p["hilo"])
+                        resultado["reabierto"] = True
+                    except RuntimeError as error:
+                        resultado["sin_reabrir"] = str(error)
+                resultados.append(resultado)
+                continue
             if p["accion"] == "linea":
                 try:
                     url = plataforma.en_linea(p, commit)
@@ -351,7 +453,7 @@ def publicar(plan, plataforma, commit):
                 url = plataforma.general(p["cuerpo"])
             resultados.append({"accion": p["accion"], "url": url,
                                "titulo": p.get("hallazgo", {}).get("titulo", "")})
-        except RuntimeError as error:
+        except (RuntimeError, TypeError, KeyError) as error:
             resultados.append({"accion": "fallo", "error": str(error),
                                "titulo": p.get("hallazgo", {}).get("titulo", "")})
     return resultados
@@ -375,6 +477,11 @@ def main(argv=None):
                   % ("PR" if nombre == "github" else "MR", datos["commit"][:8], actual[:8]))
             return 2
         plan = planificar(datos, plataforma.archivos(), marcas_en(plataforma.textos_publicados()))
+        if datos.get("respuestas"):
+            # Aquí y no arriba: hilos.py importa este módulo.
+            import hilos
+            leer = hilos.leer_github if nombre == "github" else hilos.leer_gitlab
+            plan += planificar_respuestas(dict(datos, commit=actual), leer(datos["pr"])[1], plataforma.usuario())
     except (ErrorDeUso, RuntimeError, OSError, ValueError, KeyError) as error:
         print("ERROR: %s" % error, file=sys.stderr)
         return 1
@@ -387,9 +494,13 @@ def main(argv=None):
     for r in resultados:
         if r["accion"] == "fallo":
             print("FALLÓ     %s — %s" % (r["titulo"], r["error"]))
+        elif r.get("sin_reabrir"):
+            print("RESPONDIDO SIN REABRIR %s %s — %s" % (r["url"] or "", r["titulo"], r["sin_reabrir"]))
+        elif r.get("reabierto"):
+            print("RESPONDIDO Y REABIERTO %s %s" % (r["url"] or "", r["titulo"]))
         else:
             print("PUBLICADO %s %s" % (r["url"] or "", r["titulo"]))
-    return 3 if any(r["accion"] == "fallo" for r in resultados) else 0
+    return 3 if any(r["accion"] == "fallo" or r.get("sin_reabrir") for r in resultados) else 0
 
 
 if __name__ == "__main__":
