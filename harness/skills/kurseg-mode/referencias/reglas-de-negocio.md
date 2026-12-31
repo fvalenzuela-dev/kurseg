@@ -16,9 +16,17 @@ Nunca «parece cubierto»: si no puedes señalar una línea, es `NO cubierto`.
 
 Revisa también al revés: comportamiento que el diff cambia y que el ticket no pidió. Un PR que hace más de lo pedido no es un regalo.
 
-**Cuando el PR y el ticket no calzan, es una `duda`.** Todo criterio `NO cubierto` o `parcial`, todo cambio fuera del alcance del ticket y toda diferencia entre la clave del ticket en la rama y en el PR se escribe como pregunta al autor y no cambia el veredicto. Puede haber una razón que la revisión no ve: un alcance acordado fuera del ticket, o un criterio movido a otro.
+**Cuando el PR y el ticket no calzan, es una `consulta`**, no un hallazgo con gravedad ni una `duda`. Todo criterio `NO cubierto` o `parcial`, todo cambio fuera del alcance del ticket y toda diferencia entre la clave del ticket en la rama y en el PR se escribe como pregunta al autor, se publica y no cambia el veredicto. Puede haber una razón que la revisión no ve: un alcance acordado fuera del ticket, o un criterio movido a otro.
 
-Si el PR no nombra un ticket o no puedes leerlo, revisa contra su descripción y dilo en la respuesta.
+El ticket es un issue en GitHub y una tarjeta de Jira en GitLab: el playbook dice cómo ubicarlo. Si el PR nombra un ticket y no puedes leerlo, revisa contra su descripción y dilo en la respuesta.
+
+### Sin ticket
+
+Si ni el título, ni la descripción, ni la rama, ni los commits nombran un ticket, publica un solo hallazgo `menor`, sin `archivo`. No bloquea ni cambia el veredicto, y la revisión del código sigue igual contra la descripción.
+
+- **`titulo`:** siempre el mismo, para que no se repita al revisar de nuevo: `Sin issue asociado` en GitHub, `Sin tarjeta de Jira asociada` en GitLab.
+- **`cuerpo`:** el cambio no está asociado a ningún issue (o tarjeta de Jira). Sin eso, el tiempo trabajado no queda registrado en ninguna parte y después no hay cómo demostrarlo: el trabajo se mide por los issues o tarjetas cerrados.
+- **`sugerencia`:** en GitHub, enlazar el issue en la descripción (`Closes #<número>`); en GitLab, poner la clave de la tarjeta en el título del MR. Si no existe, crearlo.
 
 ## Señales en la regla
 
