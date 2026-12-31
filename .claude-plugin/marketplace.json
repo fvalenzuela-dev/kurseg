@@ -1,0 +1,12 @@
+{
+  "name": "kurseg",
+  "description": "Revisión de PR y MR hecha por un agente, sin interfaz",
+  "owner": { "name": "fvalenzuela" },
+  "plugins": [
+    {
+      "name": "kurseg",
+      "source": "./harness",
+      "description": "Kurseg: revisa un PR o MR como un ingeniero senior con foco en seguridad y deja los comentarios en el proyecto"
+    }
+  ]
+}
