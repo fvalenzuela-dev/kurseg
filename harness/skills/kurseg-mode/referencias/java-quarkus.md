@@ -55,7 +55,7 @@ Leer cuando `pom.xml` o `build.gradle` nombran `quarkus`. Cada fila es una seña
 | --- | --- | --- |
 | Excepción que escapa sin un `ExceptionMapper` | La traza y el detalle interno llegan al cliente | `ExceptionMapper` que devuelva una respuesta limpia |
 | Parámetro DTO sin `@Valid` | Las validaciones del DTO nunca corren | Agregar `@Valid` al parámetro |
-| Endpoint nuevo sin `@RolesAllowed` o equivalente | Endpoint abierto. **bloqueante** si expone datos | Autorización explícita, acorde al objetivo del PR |
+| Endpoint nuevo sin `@RolesAllowed` o equivalente | Endpoint abierto. **bloqueante** si expone datos | Autorización explícita, y comprobar que calza con el ticket |
 | `@PathParam` usado directo en una consulta o una ruta de archivo | Inyección o salida de la carpeta | Validar y parametrizar |
 | Devuelve 200 con un cuerpo de error | El cliente no distingue el éxito | El código de estado correcto |
 
@@ -68,6 +68,6 @@ Leer cuando `pom.xml` o `build.gradle` nombran `quarkus`. Cada fila es una seña
 
 ## Registros
 
-- El cuerpo de la petición o de la respuesta de un endpoint con datos personales no se registra.
+- El cuerpo de la petición o de la respuesta de un endpoint con datos personales no se registra. Ver `reglas-de-negocio.md`.
 - `log.info` dentro de un bucle sobre una colección: inunda el registro. Una sola línea con el total.
 - `e.printStackTrace()`: se salta la configuración de registros. Usar el logger inyectado.

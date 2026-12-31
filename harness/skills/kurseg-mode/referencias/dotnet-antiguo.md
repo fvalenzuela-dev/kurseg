@@ -2,6 +2,8 @@
 
 Leer cuando el cambio toca `*.csproj`, `packages.config`, `Web.config` o `Global.asax`. Cubre .NET Framework (WebForms, MVC 5, WebAPI 2) y versiones viejas de .NET Core. Cada fila es una señal en el diff, su riesgo y el arreglo. La gravedad marcada es el punto de partida; la decide la consecuencia real. Lo que no la indica se clasifica con `comentarios.md`.
 
+**Idioma:** en .NET antiguo se permite el español en identificadores, comentarios, registros y textos. No lo informes como hallazgo. Ver «Idioma» en `reglas-de-negocio.md`.
+
 ## Async
 
 | Señal | Riesgo | Sugerencia |
@@ -50,7 +52,7 @@ Leer cuando el cambio toca `*.csproj`, `packages.config`, `Web.config` o `Global
 | --- | --- | --- |
 | Acción POST sin `[ValidateAntiForgeryToken]` | CSRF. **bloqueante** si la acción cambia estado | Agregar el token, o documentar por qué queda exenta |
 | Acción nueva sin `[Authorize]` en un controlador sin autorización global | Endpoint abierto | `[Authorize]` explícito con el rol que corresponde |
-| Enlace del modelo directo a una entidad (`Bind` sobre todas las propiedades) | El cliente fija campos que el formulario nunca mostró, como `IsAdmin` o `Price` | ViewModel explícito, o `[Bind(Include = ...)]` |
+| Enlace del modelo directo a una entidad (`Bind` sobre todas las propiedades) | El cliente fija campos que el formulario nunca mostró, como `IsAdmin` o `Monto` | ViewModel explícito, o `[Bind(Include = ...)]` |
 | `ModelState.IsValid` sin revisar antes de usar el modelo | Los atributos de validación nunca corren | Revisarlo y devolver 400 |
 | `Response.Write` o `@Html.Raw` con datos del usuario | XSS. **bloqueante** | Codificarlos: `@Html.Encode` o el escape por defecto de Razor |
 | WebForms: `EnableViewStateMac="false"`, o ViewState con datos sensibles | Estado que el cliente puede alterar | No desactivar el MAC; dejar los secretos fuera del ViewState |
@@ -66,7 +68,7 @@ Leer cuando el cambio toca `*.csproj`, `packages.config`, `Web.config` o `Global
 
 ## Detalles del lenguaje
 
-- Comparar un `string` con `==` cuando la cultura importa: usar `StringComparison.Ordinal` para identificadores y `OrdinalIgnoreCase` para claves sin distinción de mayúsculas. Comparar un identificador o un código según la cultura es un error latente.
-- `decimal` para dinero, nunca `double` ni `float`.
+- Comparar un `string` con `==` cuando la cultura importa: usar `StringComparison.Ordinal` para identificadores y `OrdinalIgnoreCase` para claves sin distinción de mayúsculas. Comparar un RUT o un código según la cultura es un error latente.
+- `decimal` para dinero, nunca `double` ni `float`. Ver `reglas-de-negocio.md`.
 - `DateTime.Now` en un servidor: zona ambigua. Usar `DateTimeOffset` o un `TimeZoneInfo` explícito.
 - Advertencia de nulos silenciada con `!`: comprobar que el valor de verdad no puede ser nulo ahí.

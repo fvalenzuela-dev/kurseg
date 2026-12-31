@@ -32,7 +32,7 @@ Leer cuando el cambio toca `package.json`, `*.js`, `*.ts`, `*.jsx` o `*.tsx`. De
 | `parseInt` sin base | Lectura en octal de textos que empiezan con cero | `parseInt(s, 10)` o `Number(s)` |
 | Mutar un parámetro, o un arreglo u objeto que viene de fuera | Quien llamó ve el cambio; en React rompe la memoización y el render | Copiar antes: spread o `structuredClone` |
 | `sort()` sobre números sin comparador | Ordena como texto: `[10, 9, 1]` queda `[1, 10, 9]` | `sort((a, b) => a - b)` |
-| Aritmética de punto flotante con dinero | `0.1 + 0.2 !== 0.3` | Centavos enteros, o una biblioteca decimal |
+| Aritmética de punto flotante con dinero | `0.1 + 0.2 !== 0.3`. Ver `reglas-de-negocio.md` | Centavos enteros, o una biblioteca decimal |
 | Sumar días a un `Date` en milisegundos | Falla con el cambio de hora | Una biblioteca de fechas, u operaciones a nivel de fecha |
 | `?.` ocultando un valor que debe existir | Un error visible pasa a ser un `undefined` silencioso que sigue adelante | Validar y fallar de forma explícita |
 

@@ -46,6 +46,7 @@ Las rutas `playbooks/`, `referencias/`, `scripts/` y `../` parten de `${CLAUDE_S
 
 | Archivo | Leer cuando… |
 | --- | --- |
+| `referencias/reglas-de-negocio.md` | siempre, antes de buscar problemas |
 | `referencias/seguridad.md` | el cambio toca código o configuración |
 | `referencias/comentarios.md` | clasificas, redactas o publicas |
 

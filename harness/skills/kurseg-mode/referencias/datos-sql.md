@@ -16,7 +16,7 @@ Leer cuando el cambio toca `*.sql`, migraciones (Flyway, Liquibase, EF, Alembic)
 | Dos escrituras que deben ocurrir juntas, sin transacción | Estado a medias si falla una | Envolverlas |
 | Leer, modificar y escribir sin versión ni bloqueo | Se pierde una actualización cuando hay dos a la vez | Bloqueo optimista (columna `version`), o actualización condicional |
 | `DELETE`/`UPDATE` sin `WHERE`, o con uno que puede calzar con todo | Pérdida masiva de datos. **bloqueante** | Comprobar el predicado; exigir una condición acotada |
-| Función aplicada a una columna con índice en el `WHERE` (`YEAR(created_at) = 2024`, `UPPER(email)`) | El índice no se puede usar | Predicado por rango (`created_at >= ... AND created_at < ...`), o un índice funcional |
+| Función aplicada a una columna con índice en el `WHERE` (`YEAR(fecha) = 2024`, `UPPER(rut)`) | El índice no se puede usar | Predicado por rango (`fecha >= ... AND fecha < ...`), o un índice funcional |
 | `OR` entre columnas distintas | Suele impedir el uso de índices | `UNION ALL` de dos consultas con índice |
 | `NOT IN` con una subconsulta que puede devolver NULL | Devuelve cero filas, en silencio | `NOT EXISTS` |
 

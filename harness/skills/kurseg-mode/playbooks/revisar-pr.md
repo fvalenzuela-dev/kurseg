@@ -14,12 +14,12 @@ En GitHub usa `gh` y se llama PR; en GitLab, `glab` y MR. Lo distingue el remoto
    - GitLab: `git fetch origin <base> merge-requests/<n>/head:refs/kurseg/pr-<n>`
 
    Comprueba que `git rev-parse refs/kurseg/pr-<n>` sea el commit anotado. El diff es `git diff origin/<base>...refs/kurseg/pr-<n>`, con tres puntos. Los archivos se leen con `git show refs/kurseg/pr-<n>:<ruta>`.
-3. **Entiende qué intenta lograr**, con la descripción y `git log origin/<base>..refs/kurseg/pr-<n>`. Revisa contra eso, no contra tu gusto.
+3. **Entiende qué intenta lograr**, con la descripción y `git log origin/<base>..refs/kurseg/pr-<n>`. Si el título, la descripción, la rama o los commits nombran un ticket y tienes cómo leerlo, lee sus criterios de aceptación. Revisa contra eso, no contra tu gusto.
 4. **Lee lo que ya se comentó**, para no repetirlo ni contradecirlo sin motivo:
    - GitHub: `gh api repos/<dueño>/<repo>/pulls/<n>/comments --paginate` y `gh pr view <n> --comments`
    - GitLab: `glab api projects/:id/merge_requests/<n>/discussions --paginate`
 5. **Lee todo el cambio**, y fuera del diff lo necesario para juzgarlo: el archivo completo, quienes llaman a lo cambiado, las pruebas. Con más de 12 archivos o 600 líneas cambiadas, reparte la lectura en subagentes de solo lectura: dales el comando del diff, las rutas, los principios, la referencia de seguridad y las de lenguaje que apliquen, y pídeles candidatos con `archivo:línea` y evidencia. No publican nada.
-6. **Busca en este orden:** no cumple su objetivo; rompe algo existente; riesgo de datos o seguridad (con `referencias/seguridad.md`); errores propios del lenguaje (con las referencias por lenguaje que calcen, según la tabla de `SKILL.md`); casos no cubiertos (vacío, cero, límite, repetición, dos a la vez); mantenibilidad.
+6. **Busca en este orden:** no cumple su objetivo ni las reglas de negocio (con `referencias/reglas-de-negocio.md`); rompe algo existente; riesgo de datos o seguridad (con `referencias/seguridad.md`); errores propios del lenguaje (con las referencias por lenguaje que calcen, según la tabla de `SKILL.md`); casos no cubiertos (vacío, cero, límite, repetición, dos a la vez); mantenibilidad.
 7. **Intenta refutar cada candidato** con `../principio-refutar-primero/SKILL.md`. Queda confirmado, descartado o como duda.
 8. **Clasifica y deriva el veredicto** con `referencias/comentarios.md`.
 9. **Publica lo confirmado.** Escribe `hallazgos.json` en una carpeta temporal fuera del repo, con el formato de `referencias/comentarios.md`. Corre `scripts/publicar.py hallazgos.json`, lee lo que haría y, si calza con tu lista, repite con `--aplicar`.

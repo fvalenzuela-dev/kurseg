@@ -54,7 +54,7 @@ Leer cuando `pom.xml` o `build.gradle` muestran `spring` con Java 8 (`<source>1.
 | `parallelStream()` | Usa el ForkJoinPool común y deja sin hilos a otras tareas; casi nunca conviene en una aplicación web | Secuencial |
 | `equals` redefinido sin `hashCode`, o al revés | Falla en `HashMap`/`HashSet`, en silencio | Redefinir ambos |
 | `==` para comparar `String`, `Integer` o `Long` | Funciona bajo 128 en enteros envueltos y falla sobre eso: intermitente | `.equals()` |
-| `int`, `float` o `double` para un monto de dinero | Desborde y pérdida de precisión | `BigDecimal` |
+| `int`, `float` o `double` para un monto de dinero | Desborde y pérdida de precisión | `BigDecimal`. Ver `reglas-de-negocio.md` |
 
 ## Armado de Spring
 
@@ -70,4 +70,4 @@ Leer cuando `pom.xml` o `build.gradle` muestran `spring` con Java 8 (`<source>1.
 
 - `log.debug("..." + obj)`: concatena aunque debug esté apagado. Usar `log.debug("... {}", obj)`.
 - `e.printStackTrace()`: se salta la configuración de registros y en producción no llega a ninguna parte.
-- Datos personales en los registros: **bloqueante**.
+- Datos personales en los registros: **bloqueante**. Ver `reglas-de-negocio.md`.

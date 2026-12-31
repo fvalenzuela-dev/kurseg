@@ -43,7 +43,7 @@ Leer cuando el cambio toca `requirements.txt`, `pyproject.toml` o `*.py`. Deja f
 
 | Señal | Riesgo | Sugerencia |
 | --- | --- | --- |
-| `float` para dinero | El redondeo se va desviando | `decimal.Decimal`, con la precisión del contexto fijada |
+| `float` para dinero | El redondeo se va desviando. Ver `reglas-de-negocio.md` | `decimal.Decimal`, con la precisión del contexto fijada |
 | `datetime.now()` sin zona horaria | Fecha sin zona; compararla con una que sí la tiene lanza un error | `datetime.now(tz)` explícito |
 | Sumar `timedelta` para contar días de calendario | Falla con el cambio de hora | Operaciones a nivel de fecha, o `dateutil.relativedelta` |
 | `sorted` sobre tipos mezclados | `TypeError` al ejecutar, con la entrada que nadie probó | Normalizar antes |
@@ -64,7 +64,7 @@ Leer cuando el cambio toca `requirements.txt`, `pyproject.toml` o `*.py`. Deja f
 | Django: `.all()` sobre una tabla que crece | Carga todo | Paginar, o `.iterator()` |
 | Vista nueva sin clase de permisos ni `@login_required` | Endpoint abierto. **bloqueante** si expone datos | Autorización explícita |
 | FastAPI: cuerpo de la petición tipado como `dict` y no como modelo de Pydantic | Sin validación en el borde | Modelo de Pydantic |
-| Modelo de respuesta que devuelve el objeto completo del ORM | Expone campos que nadie pidió exponer | Esquema de respuesta explícito |
+| Modelo de respuesta que devuelve el objeto completo del ORM | Expone campos que el ticket no pidió | Esquema de respuesta explícito |
 | `DEBUG = True` en el diff | Trazas y configuración a la vista | `False` en todo lo que se despliega |
 
 ## Dependencias
