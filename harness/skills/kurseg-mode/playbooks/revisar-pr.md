@@ -22,10 +22,12 @@ En GitHub usa `gh` y se llama PR; en GitLab, `glab` y MR. Lo distingue el remoto
 4. **Lee lo que ya se comentó**, para no repetirlo ni contradecirlo sin motivo:
    - GitHub: `gh api repos/<dueño>/<repo>/pulls/<n>/comments --paginate` y `gh pr view <n> --comments`
    - GitLab: `glab api projects/:id/merge_requests/<n>/discussions --paginate`
+
+   Luego corre `scripts/hilos.py <n>`. Si devuelve algún hilo, ya hubo una revisión: sigue con `playbooks/verificar-correcciones.md` en vez de este playbook, para no repetir comentarios.
 5. **Lee todo el cambio**, y fuera del diff lo necesario para juzgarlo: el archivo completo, quienes llaman a lo cambiado, las pruebas. Con más de 12 archivos o 600 líneas cambiadas, reparte la lectura en subagentes de solo lectura: dales el comando del diff, las rutas, los principios, la referencia de seguridad y las de lenguaje que apliquen, y pídeles candidatos con `archivo:línea` y evidencia. No publican nada.
 6. **Busca en este orden:** no cumple su objetivo ni las reglas de negocio (con `referencias/reglas-de-negocio.md`); rompe algo existente; riesgo de datos o seguridad (con `referencias/seguridad.md`); errores propios del lenguaje (con las referencias por lenguaje que calcen, según la tabla de `SKILL.md`); casos no cubiertos (vacío, cero, límite, repetición, dos a la vez); mantenibilidad.
 7. **Intenta refutar cada candidato** con `../principio-refutar-primero/SKILL.md`. Queda confirmado, descartado o como duda. Lo que no calza con el ticket y comprobaste queda como consulta.
-8. **Clasifica y deriva el veredicto** con `referencias/comentarios.md`.
+8. **Clasifica y deriva el veredicto y la confianza** con `referencias/comentarios.md`.
 9. **Publica lo confirmado y las consultas.** Escribe `hallazgos.json` en una carpeta temporal fuera del repo, con el formato de `referencias/comentarios.md`. Corre `scripts/publicar.py hallazgos.json`, lee lo que haría y, si calza con tu lista, repite con `--aplicar`.
    - Si responde `DETENIDO`, el PR cambió mientras revisabas: vuelve al paso 2.
    - Si algo falla, no reintentes a mano por otra vía: informa cuál y por qué.
@@ -33,4 +35,4 @@ En GitHub usa `gh` y se llama PR; en GitLab, `glab` y MR. Lo distingue el remoto
 10. **Muestra las dudas** a la persona. Publica con el mismo script las que acepte.
 11. **Limpia:** `git update-ref -d refs/kurseg/pr-<n>` y borra la carpeta temporal.
 
-**Respuesta:** el veredicto y el conteo por gravedad; cada comentario publicado con su enlace; lo que quedó como comentario general o sin publicar y por qué; las consultas al autor; las dudas; y qué no pudiste revisar.
+**Respuesta:** el veredicto, la confianza y el conteo por gravedad; cada comentario publicado con su enlace; lo que quedó como comentario general o sin publicar y por qué; las consultas al autor; las dudas; y qué no pudiste revisar.
