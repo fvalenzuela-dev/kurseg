@@ -16,4 +16,4 @@ Harness para revisar un PR o MR con un agente y dejar los comentarios en el proy
 - Todo playbook, principio o referencia nuevo va en las tablas de `kurseg-mode/SKILL.md`. Un archivo que no está en la tabla no se usa.
 - Si tocas un script: `python3 -m unittest discover -s harness/skills/kurseg-mode/scripts`. Deben funcionar con Python 3.9 y sin dependencias.
 - Sube la versión en `plugin.json` y anota el cambio en `CHANGELOG.md`, una vez por PR.
-- Este repo es privado: `referencias/reglas-de-negocio.md` trae reglas y nombres de una empresa. No lo hagas público sin sacarlos antes.
+- No se agregan aquí reglas, nombres ni datos de una empresa.

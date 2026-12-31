@@ -11,7 +11,6 @@ La versión vigente está en `harness/.claude-plugin/plugin.json`.
 - Seis referencias por lenguaje: Quarkus, Java 8 con Spring antiguo, .NET antiguo, JavaScript y TypeScript, Python, y datos (SQL Server, PostgreSQL y MongoDB). Se lee solo la que calza con los archivos del cambio.
 - Referencia de reglas de negocio, que se lee siempre: criterios de aceptación del ticket, casos límite, seguros y finanzas, datos sensibles, idioma del código, secretos y configuración sensible.
 - El playbook las usa al buscar problemas y al delegar la lectura en subagentes, y lee el ticket cuando el PR lo nombra.
-- El repo pasa a ser privado, porque ahora trae reglas de una empresa.
 
 ## 0.1.1 (2026-12-31)
 

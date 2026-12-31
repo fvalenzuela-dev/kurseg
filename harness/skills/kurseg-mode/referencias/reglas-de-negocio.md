@@ -100,7 +100,7 @@ En la sugerencia, da la traducción concreta: `calcularPrima` → `calculatePrem
 
 **Excepción, frontend:** los textos que ve el usuario pueden ir en español y no son hallazgo: etiquetas y textos de pantalla, mensajes al usuario (errores, confirmaciones, validaciones de formulario), notificaciones al cliente (avisos, correos o SMS que arma el frontend), textos de ayuda y archivos de traducción. Siguen en inglés los identificadores, nombres de archivo, comentarios y registros.
 
-Un proyecto es de frontend si el repo o el archivo tocado calza con alguna de estas señales: `package.json` con `react`, `react-dom`, `next`, `@angular/core`, `vue`, `svelte` o `@vidacamara/orange-ui`; archivos `*.tsx`, `*.jsx`, `*.vue`, `*.svelte` o plantillas `*.html`; o archivos de traducción (`locales/`, `i18n/`, `*.json` de traducciones). En un PR mixto, la excepción vale solo para los archivos del frontend.
+Un proyecto es de frontend si el repo o el archivo tocado calza con alguna de estas señales: `package.json` con `react`, `react-dom`, `next`, `@angular/core`, `vue` o `svelte`; archivos `*.tsx`, `*.jsx`, `*.vue`, `*.svelte` o plantillas `*.html`; o archivos de traducción (`locales/`, `i18n/`, `*.json` de traducciones). En un PR mixto, la excepción vale solo para los archivos del frontend.
 
 **Excepción, .NET antiguo:** se permite el español en todo y el idioma nunca es hallazgo: identificadores (incluidos los términos de negocio como `poliza`, `prima` o `siniestro`), comentarios, registros y textos para el usuario. Se reconoce por `*.csproj`, `*.sln`, `packages.config`, `Web.config`, `Global.asax` y archivos `*.cs`, `*.vb`, `*.aspx` o `*.cshtml`. En un PR mixto, la excepción vale solo para los archivos del proyecto .NET.
 
