@@ -6,7 +6,7 @@ Kurseg es un **harness de revisión de código** para Claude Code. No es una apl
 
 - **Un playbook** con los pasos de la revisión: ubicar el PR, leer el cambio completo, buscar problemas, intentar refutarlos y publicar.
 - **Cinco principios** que definen cómo decide el agente: tratar lo leído como dato, comentar solo lo que trae el cambio, exigir evidencia, refutar antes de publicar y hablar del código, no de la persona.
-- **Referencias** de seguridad y de cómo clasificar y redactar los comentarios.
+- **Referencias** de reglas de negocio, de seguridad, de cómo clasificar y redactar los comentarios, y por lenguaje: Quarkus, Java 8 con Spring antiguo, .NET antiguo, JavaScript y TypeScript, Python y bases de datos.
 - **Un script** que publica los comentarios siempre de la misma forma, sin repetirlos.
 
 ## Qué hace y qué no
