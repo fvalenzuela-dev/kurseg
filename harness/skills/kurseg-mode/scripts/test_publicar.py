@@ -145,6 +145,12 @@ class Cuerpo(unittest.TestCase):
         self.assertIn(p.CIERRE["responder"], p.armar_cuerpo(hallazgo(gravedad="duda"), True))
         self.assertIn(p.CIERRE["opcional"], p.armar_cuerpo(hallazgo(gravedad="menor"), True))
 
+    def test_consulta_se_publica_como_pregunta(self):
+        cuerpo = p.armar_cuerpo(hallazgo(gravedad="consulta"), True)
+        self.assertTrue(cuerpo.startswith("### 💬 Para consultar · "))
+        self.assertIn(p.CIERRE["responder"], cuerpo)
+        p.validar({"pr": 1, "commit": "abcdef1", "hallazgos": [hallazgo(gravedad="consulta")]})
+
     def test_texto_largo_se_corta_sin_perder_cierre_ni_marca(self):
         cuerpo = p.armar_cuerpo(hallazgo(cuerpo="x" * 9000), True)
         self.assertLess(len(cuerpo), p.MAX_CUERPO + 600)

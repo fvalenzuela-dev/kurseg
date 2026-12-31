@@ -12,6 +12,7 @@ Kurseg es un **harness de revisión de código** para Claude Code. No es una apl
 ## Qué hace y qué no
 
 - Publica solo los hallazgos confirmados, cada uno con su gravedad y un arreglo sugerido.
+- Lo que no calza entre el PR y su ticket se publica como pregunta al autor, sin cambiar el veredicto.
 - Las dudas se muestran primero a quien lo ejecuta, y se publican solo las que acepte.
 - Entrega un veredicto: listo, listo con cambios o no listo.
 - Nunca aprueba, fusiona, resuelve hilos, modifica código ni ejecuta el código del PR.

@@ -65,7 +65,7 @@ Por lenguaje. Lee solo las que calcen con los archivos del cambio; si calzan var
 
 Invocar `/kurseg-mode` con un PR autoriza a comentar en ese PR, y solo en ese.
 
-**Hazlo sin preguntar:** leer el PR, su diff, sus comentarios y el repo; traer el cambio a una referencia local; delegar lectura en subagentes; publicar con `scripts/publicar.py` los hallazgos confirmados y la nota de «sin observaciones».
+**Hazlo sin preguntar:** leer el PR, su diff, sus comentarios y el repo; traer el cambio a una referencia local; delegar lectura en subagentes; publicar con `scripts/publicar.py` los hallazgos confirmados, las consultas al autor por lo que no calza con el ticket y la nota de «sin observaciones».
 
 **Muéstrale primero a la persona:** las dudas. Se publican solo las que ella acepte.
 
@@ -75,5 +75,5 @@ Invocar `/kurseg-mode` con un PR autoriza a comentar en ese PR, y solo en ese.
 
 - Parte por el veredicto.
 - Di qué quedó publicado y qué no, con sus enlaces.
-- Separa lo comprobado de lo que no pudiste comprobar.
+- Separa lo comprobado de lo que no pudiste comprobar, y las consultas al autor de las dudas.
 - Con tres o más dudas, usa la skill `uno-a-uno` si está disponible.

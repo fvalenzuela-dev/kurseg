@@ -24,9 +24,11 @@ GRAVEDADES = {
     "importante": ("❗", "Importante"),
     "menor": ("🔸", "Menor"),
     "duda": ("❓", "Duda"),
+    "consulta": ("💬", "Para consultar"),
     "preexistente": ("🕰️", "Preexistente"),
 }
-BLOQUEAN = {"bloqueante", "importante", "duda"}
+BLOQUEAN = {"bloqueante", "importante"}
+PREGUNTAN = {"duda", "consulta"}
 MAX_CUERPO = 4000
 MAX_HILOS = 30
 ESPACIO_INVISIBLE = "\u200b"
@@ -90,7 +92,7 @@ def armar_cuerpo(hallazgo, en_linea):
     partes.append("")
     partes.append(texto)
     gravedad = hallazgo["gravedad"]
-    if gravedad == "duda":
+    if gravedad in PREGUNTAN:
         cierre = CIERRE["responder"]
     elif gravedad in BLOQUEAN:
         cierre = CIERRE["corregir"]
