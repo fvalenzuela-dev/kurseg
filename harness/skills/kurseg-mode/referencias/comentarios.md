@@ -21,6 +21,34 @@ Se deriva, no se opina:
 
 Las consultas y las dudas no cambian el veredicto, pero se nombran junto a él. El veredicto es información para la persona: no se publica ni reemplaza su decisión.
 
+## Confianza
+
+Dice cuánto fiarse de la revisión según lo que pudo ver. También se deriva: gana la primera fila que calce.
+
+| Confianza | Cuando |
+| --- | --- |
+| **baja** | no hay ticket, o lo nombra y no pudiste leerlo; tres o más dudas; o un hilo que verificaste sin poder ver qué cambió desde el comentario |
+| **media** | la lectura se repartió en subagentes; una o dos dudas; alguna consulta por un criterio sin cubrir o a medias; o hubo algo que no pudiste revisar |
+| **alta** | todo lo demás |
+
+Va junto al veredicto y, si no es alta, con todos los motivos de su fila: `Confianza: media (2 dudas, lectura repartida)`. Tampoco se publica.
+
+## Resultado de una corrección
+
+Al verificar un hilo de una revisión anterior, llega a uno de estos resultados y a ningún otro:
+
+| Resultado | Exige | Cuenta para el veredicto |
+| --- | --- | --- |
+| `corregido en archivo:línea` | señalas el código que lo arregla | no |
+| `aclarado` | el hilo es una `duda` o una `consulta` y la respuesta la despeja | no |
+| `parcial (<qué falta>)` | arregla una parte y queda un caso | sí, con su gravedad original |
+| `resuelto sin corregir` | el hilo está resuelto y el problema sigue en el código | sí, con su gravedad original |
+| `pendiente` | el hilo sigue abierto y el problema sigue en el código | sí, con su gravedad original |
+
+- `aclarado` no vale para un `bloqueante`, un `importante` ni un `menor`: una respuesta no arregla el código. Si el autor explica por qué no aplica y tiene razón, dilo en la respuesta y deja que la persona decida.
+- Que el hilo esté resuelto no prueba nada: se decide leyendo el código.
+- Una `duda` o `consulta` sin respuesta y sin cambio en el código queda `pendiente`.
+
 ## Qué escribe cada campo
 
 - **`titulo`:** el problema en una frase corta, sin punto final.
@@ -61,10 +89,12 @@ Un defecto es un hallazgo con su gravedad aunque el ticket no lo mencione: `cons
 
 `nota` es opcional y va sola, sin hallazgos. `otros` y `sugerencia` son opcionales.
 
-## Qué hace el script
+## Qué hace `publicar.py`
 
 - **Se detiene** si el PR tiene commits posteriores al revisado.
 - **Limpia el texto:** deja inertes las `@menciones` y los comandos que empiezan con `/`.
 - **Ubica** cada hallazgo en su línea del diff, o lo deja como comentario general.
 - **No repite:** cada comentario lleva una marca oculta, y lo ya publicado se omite. Tope de 30 por corrida.
 - **Sin `--aplicar` no publica nada:** solo muestra qué haría.
+
+La marca sale del archivo, la línea y el título: evita repetir la misma tanda, no reconoce un hallazgo cuya línea se movió. Por eso un PR que ya tiene hilos se verifica con `scripts/hilos.py`, que solo lee y los lista con su estado, en vez de revisarse de nuevo.

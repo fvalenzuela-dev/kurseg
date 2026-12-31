@@ -6,6 +6,14 @@ La versión vigente está en `harness/.claude-plugin/plugin.json`.
 - **Segundo número:** algo nuevo, como un playbook, un principio o un script.
 - **Primer número:** cambia la forma de usarlo o los límites de autonomía.
 
+## 1.1.0 (2026-12-31)
+
+- Playbook nuevo, `verificar-correcciones`: en un PR o MR que ya tiene hilos de una revisión anterior, da un resultado a cada hilo (corregido, aclarado, parcial, resuelto sin corregir o pendiente) leyendo el código actual, y publica solo lo nuevo que traen los últimos commits. `revisar-pr` cambia a este playbook cuando encuentra hilos, para no repetir comentarios.
+- Script nuevo, `scripts/hilos.py`: lista los hilos publicados con su gravedad, su lugar, el commit comentado, si están resueltos y sus respuestas. Solo lee.
+- Playbook nuevo, `revisar-rama`: revisa una rama o los cambios sin commit antes de abrir el PR. No publica nada. `/kurseg-mode` a secas, sin PR abierto, ahora revisa la rama actual en vez de detenerse.
+- Confianza: junto al veredicto va cuánto fiarse de la revisión (alta, media o baja), derivada por tabla y con sus motivos.
+- Autonomía: responder en un hilo queda nombrado entre lo que nunca se hace. Lo que sigue sin corregir se le informa a la persona.
+
 ## 1.0.0 (2026-12-31)
 
 - **Cambia la autonomía:** gravedad nueva, `consulta` (💬 Para consultar), para lo que no calza entre el PR y su ticket: criterio sin cubrir o a medias, cambio fuera de alcance, o clave de ticket distinta en la rama y en el PR. Antes iba como `duda` y se publicaba solo si la persona aceptaba; ahora se publica directo, como pregunta al autor, y no cambia el veredicto.
